@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
+/* Navbar height, shared so the first screen can fill exactly what is left of the viewport */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --nav-h: 3.5rem;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (width >= 48rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --nav-h: 4rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* dark: applies inside any element with the .dark class (used for dark sections, not system dark mode) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* group-open: the group is hovered or keyboard-focused */
+@custom-variant group-open (&:is(:where(.group):is(:hover, :focus-visible) *));
+
+/* build-open / play-open: inside the hero's [data-areas] row while that area's link is hovered or keyboard-focused
+   (the hero swaps its wooden frame for that area's device) */
+@custom-variant build-open (&:is(:where([data-areas]):has(a[href="/build"]:is(:hover, :focus-visible)) *));
+@custom-variant play-open (&:is(:where([data-areas]):has(a[href="/play"]:is(:hover, :focus-visible)) *));
+
+@theme inline {
+  --font-sans: var(--font-geist);
+  --font-serif: var(--font-kaisei-decol);
+  /* warm paper off-white for the page background */
+  --color-paper: #faf8f5;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  /* damped spring (ζ 0.5), ~16% overshoot, settles in ~560ms */
+  --ease-spring: linear(0, 0.101, 0.332, 0.598, 0.836, 1.012, 1.118, 1.16, 1.156, 1.124, 1.081, 1.04, 1.007, 0.986, 0.975, 0.974, 0.977, 0.984, 0.991, 0.997, 1.001, 1.004, 1.004, 1.004, 1);
+}
+
+/* Hairline underline that draws in from the left on hover/focus and slides out to the right */
+@utility link-underline {
+  position: relative;
+  display: inline-block;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.1em;
+    height: 1px;
+    background: currentColor;
+    transform-origin: right;
+    scale: 0 1;
+    transition: scale 800ms var(--ease-smooth);
+  }
+  @media (hover: hover) {
+    &:hover::after {
+      transform-origin: left;
+      scale: 1 1;
+    }
+  }
+  &:focus-visible::after {
+    transform-origin: left;
+    scale: 1 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      transition: none;
+    }
+  }
+}
+
+/* Hero recedes (scales to 92%) while the dark section slides up over it. Driven by the dark section's view timeline
+   (--below-hero, declared in page.tsx): starts as its top enters the viewport, ends as its top reaches the viewport top.
+   Without scroll-driven animation support, or with reduced motion, the hero just stays pinned and gets covered. */
+@utility hero-recede {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hero-recede linear both;
+      animation-timeline: --below-hero;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes hero-recede {
+  to {
+    scale: 0.92;
+  }
+}
+
+/* Mouse/trackpad only: the custom cursor (components/Cursor) replaces the native pointer everywhere, links included. */
+@media (pointer: fine) {
+  *,
+  *::before,
+  *::after {
+    cursor: none !important;
+  }
 }
