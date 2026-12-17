@@ -13,13 +13,13 @@
 /* dark: applies inside any element with the .dark class (used for dark sections, not system dark mode) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* group-open: the group is hovered or keyboard-focused */
-@custom-variant group-open (&:is(:where(.group):is(:hover, :focus-visible) *));
+/* group-open: the group is hovered, keyboard-focused or marked [data-open] (the logo while the page is at the very top) */
+@custom-variant group-open (&:is(:where(.group):is(:hover, :focus-visible, [data-open]) *));
 
-/* build-open / play-open: inside the hero's [data-areas] row while that area's link is hovered or keyboard-focused
-   (the hero swaps its wooden frame for that area's device) */
-@custom-variant build-open (&:is(:where([data-areas]):has(a[href="/build"]:is(:hover, :focus-visible)) *));
-@custom-variant play-open (&:is(:where([data-areas]):has(a[href="/play"]:is(:hover, :focus-visible)) *));
+/* work-open / photos-open: inside the hero's [data-areas] row while that area is open, i.e. its word was the last one
+   pointed at or focused (components/Areas). The hero swaps its wooden frame for that area's device. */
+@custom-variant work-open (&:is(:where([data-areas="#work"]) *));
+@custom-variant photos-open (&:is(:where([data-areas="/photos"]) *));
 
 @theme inline {
   --font-sans: var(--font-geist);
@@ -56,6 +56,11 @@
     transform-origin: left;
     scale: 1 1;
   }
+  /* The open hero area's word keeps its underline (components/Areas) */
+  &:is([data-areas="#work"] [href="#work"], [data-areas="/photos"] [href="/photos"], [data-areas="/about"] [href="/about"])::after {
+    transform-origin: left;
+    scale: 1 1;
+  }
   @media (prefers-reduced-motion: reduce) {
     &::after {
       transition: none;
@@ -79,6 +84,98 @@
   to {
     scale: 0.92;
   }
+}
+
+/* Fades an element up into place as it scrolls into view (the Photos page). Without scroll-driven animation support, or
+   with reduced motion, it's simply there. */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
+  }
+}
+
+/* A page's big title shrinking into SectionIndex's panel title as the page scrolls (components/SectionIndex measures
+   and sets the --index-* values). Scrubbed by the root scroll over its first --index-end: the title drifts up into the
+   corner (linear, so it never moves against the scroll) while it eases down to the panel title's size, and over the
+   last fifth the two cross-fade. Without scroll-driven animation support, or with reduced motion, the title just scrolls
+   away and the panel fades its own title in. */
+@utility index-title {
+  transform-origin: left top;
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation:
+        index-move linear both,
+        index-shrink ease-in-out both;
+      animation-duration: auto; /* the CSS build expands this two-animation shorthand with 0s durations, which a scroll timeline can't use */
+      animation-timeline: scroll(root);
+      animation-range: 0 var(--index-end, 1px);
+    }
+  }
+}
+@utility index-title-small {
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: index-appear linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 var(--index-end, 1px);
+    }
+  }
+}
+@keyframes index-move {
+  to {
+    translate: var(--index-dx, 0) var(--index-dy, 0);
+  }
+}
+@keyframes index-shrink {
+  80% {
+    opacity: 1;
+  }
+  to {
+    scale: var(--index-scale, 1);
+    opacity: 0;
+  }
+}
+@keyframes index-appear {
+  0%,
+  80% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Photo viewer (components/PhotoViewer): the photo travels straight between its spot and the viewer while everything
+   else cross-fades, and the page holds still behind it */
+::view-transition-group(photo) {
+  animation-duration: 650ms;
+  animation-timing-function: var(--ease-smooth);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 450ms;
+}
+html:has(dialog[data-photo-viewer][open]) {
+  overflow: hidden;
+}
+/* The open viewer sits in the top layer, above the custom cursor (components/Cursor), so it uses the native one: a
+   zoom-out, since a click anywhere closes it */
+dialog[data-photo-viewer],
+dialog[data-photo-viewer] * {
+  cursor: zoom-out !important;
+}
+dialog[data-photo-viewer] button {
+  cursor: pointer !important;
 }
 
 /* Mouse/trackpad only: the custom cursor (components/Cursor) replaces the native pointer everywhere, links included. */

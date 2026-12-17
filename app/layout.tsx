@@ -23,7 +23,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${kaiseiDecol.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${geist.variable} ${kaiseiDecol.variable} h-full scroll-smooth antialiased motion-reduce:scroll-auto`}
     >
       <body className="flex min-h-full flex-col bg-paper font-sans text-neutral-950">
         <Navbar />
