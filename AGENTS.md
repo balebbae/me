@@ -1,3 +1,46 @@
+# Repository Guidelines
+
+## Project Structure
+
+This Next.js portfolio uses the App Router. Edit `app/page.tsx` for homepage
+projects and `app/layout.tsx` for the shared layout. Add routes under
+`app/<route>/page.tsx` and reusable UI in `app/components/`.
+
+Register gallery photos in `assets/photos/index.ts` and project screenshots
+in `assets/build/index.ts`. Use `public/` for files served directly by URL.
+
+## Development Commands
+
+- `npm ci` installs dependencies from `package-lock.json`.
+- `npm run dev` starts the site at `http://localhost:3000`.
+- `npm run lint` runs ESLint with Next.js Core Web Vitals and TypeScript rules.
+- `npm run build` creates the production build.
+- `npm start` serves that build locally.
+
+## Coding Style
+
+Use strict TypeScript, two-space indentation, double quotes, and semicolons.
+Use PascalCase for components and filenames (`PhotoViewer.tsx`) and camelCase
+for functions and variables. Keep pages as Server Components and isolate
+browser interactions in `"use client"` components.
+Use Tailwind utilities for layout and `app/globals.css` for shared styles.
+
+## Testing
+
+No test runner or coverage threshold is configured. Run lint and build,
+then check affected routes at mobile and desktop widths. For gallery changes,
+open a photo with Enter and press Escape. Verify focus returns to the thumbnail.
+
+## Commits and Pull Requests
+
+Use Conventional Commits. Write one concise line, such as
+`fix(photos): restore focus after closing the viewer`. Omit bodies and trailers.
+Never add `Co-authored-by` or other co-author credit for Codex or anyone else.
+Before pushing, check each outgoing commit's full message against these rules.
+
+In pull requests, explain the change, link related issues, and list checks
+run. Include mobile and desktop screenshots for visual changes.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
