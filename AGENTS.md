@@ -27,9 +27,10 @@ Use Tailwind utilities for layout and `app/globals.css` for shared styles.
 
 ## Testing
 
-No test runner or coverage threshold is configured. Run lint and build,
-then check affected routes at mobile and desktop widths. For gallery changes,
-open a photo with Enter and press Escape. Verify focus returns to the thumbnail.
+The project owner handles all testing. Agents must never run this project
+locally for testing. Do not start a server, run builds, lint, type checks,
+or test suites, or launch browser checks. Use source review and Git checks
+only. Leave all runtime and visual verification to the owner.
 
 ## Commits and Pull Requests
 
@@ -38,8 +39,8 @@ Use Conventional Commits. Write one concise line, such as
 Never add `Co-authored-by` or other co-author credit for Codex or anyone else.
 Before pushing, check each outgoing commit's full message against these rules.
 
-In pull requests, explain the change, link related issues, and list checks
-run. Include mobile and desktop screenshots for visual changes.
+In pull requests, explain the change, link related issues, and list any
+Git checks performed. Use owner-provided screenshots for visual changes.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
